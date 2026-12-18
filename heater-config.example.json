@@ -1,0 +1,14 @@
+{
+  "heaters": [
+    {
+      "name": "bathroom",
+      "mac": "3ce90eaabbcc",
+      "passcodeHex": "00000000000000000000"
+    },
+    {
+      "name": "ensuite",
+      "mac": "3ce90eddeeff",
+      "passcodeHex": "00000000000000000000"
+    }
+  ]
+}

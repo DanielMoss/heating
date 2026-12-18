@@ -1,0 +1,10 @@
+# Rails' access codes and hardware addresses: private, never commit
+heater-config.json
+
+# Controller log: records when the rails are used
+server.log
+*.log
+
+# IDE files
+.idea/
+*.iml

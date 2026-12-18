@@ -1,0 +1,12 @@
+{
+  "name": "Towel rails",
+  "short_name": "Towel rails",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e6ecee",
+  "theme_color": "#e6ecee",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

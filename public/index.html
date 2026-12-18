@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6ecee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#172024" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Towel rails</title>
+<style>
+  :root {
+    --tile: #e6ecee;        /* page: pale bathroom tile */
+    --grout: #d2dbdf;       /* faint tile grid */
+    --panel: #f6f9fa;       /* rail panels */
+    --ink: #263840;         /* steel-grey text */
+    --muted: #6b7f88;
+    --steel: #9fb0b8;       /* unheated rungs and posts */
+    --heat: #ef8f1f;        /* amber: heating */
+    --heat-ink: #3a2105;
+    --alert: #b3401f;
+    --radius-panel: 22px;
+    --radius-control: 999px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tile: #172024; --grout: #1f2a2f; --panel: #1e2a2f;
+      --ink: #e3ecef; --muted: #8fa3ab; --steel: #4d5f67;
+      --heat: #f39a2c; --heat-ink: #2a1703; --alert: #f08a6a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: system-ui, "Roboto", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background-color: var(--tile);
+    background-image:
+      linear-gradient(var(--grout) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grout) 1px, transparent 1px);
+    background-size: 48px 48px;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 460px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 1.15rem; font-weight: 600; margin: 4px 4px 4px; letter-spacing: 0.01em; }
+
+  .rail {
+    background: var(--panel);
+    border-radius: var(--radius-panel);
+    padding: 18px 18px 16px;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    column-gap: 18px;
+    row-gap: 16px;
+    border: 1px solid var(--grout);
+  }
+  .art { grid-row: span 2; align-self: start; }
+  .art svg { display: block; width: 64px; height: 120px; }
+  .art .post { fill: var(--steel); }
+  .art .rung { fill: var(--steel); transition: fill 600ms ease; }
+  .art .rung.lit { fill: var(--heat); }
+  .rail.heating .art .rung.lit:last-of-type { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: 0.55; } }
+
+  .name { font-size: 1.05rem; font-weight: 600; margin: 0; }
+  .temp {
+    font-size: 3rem; line-height: 1; font-weight: 300; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; margin: 6px 0 4px;
+  }
+  .temp small { font-size: 1.1rem; font-weight: 400; letter-spacing: 0; margin-left: 2px; color: var(--muted); }
+  .state { margin: 0; color: var(--muted); font-size: 0.95rem; min-height: 1.4em; }
+  .rail.heating .state { color: var(--ink); }
+  .note { margin: 0; font-size: 0.92rem; line-height: 1.45; color: var(--alert); }
+
+  .controls { grid-column: 1 / -1; display: grid; gap: 12px; }
+  .stepper {
+    display: grid; grid-template-columns: 52px 1fr 52px; align-items: center;
+    border: 1px solid var(--grout); border-radius: var(--radius-control); padding: 4px;
+  }
+  .stepper output { text-align: center; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .stepper button {
+    height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--ink);
+    font-size: 1.6rem; line-height: 1; cursor: pointer;
+  }
+  .stepper button:disabled { color: var(--steel); cursor: default; }
+  .go {
+    height: 52px; border-radius: var(--radius-control); border: 0; font: inherit; font-size: 1.02rem;
+    font-weight: 600; cursor: pointer; background: var(--heat); color: var(--heat-ink);
+  }
+  .go.stop { background: transparent; color: var(--ink); border: 1.5px solid var(--steel); }
+  .go:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--heat); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 4px; min-height: 1.2em; }
+  @media (prefers-reduced-motion: reduce) {
+    .art .rung { transition: none; }
+    .rail.heating .art .rung.lit:last-of-type { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Towel rails</h1>
+  <div id="rails"></div>
+  <footer id="footer" role="status"></footer>
+</main>
+
+<template id="rail-template">
+  <section class="rail">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 64 120">
+        <rect class="post" x="4" y="2" width="7" height="116" rx="3.5"/>
+        <rect class="post" x="53" y="2" width="7" height="116" rx="3.5"/>
+        <rect class="rung" x="11" y="100" width="42" height="6" rx="3"/>
+        <rect class="rung" x="11" y="83" width="42" height="6" rx="3"/>
+        <rect class="rung" x="11" y="66" width="42" height="6" rx="3"/>
+        <rect class="rung" x="11" y="49" width="42" height="6" rx="3"/>
+        <rect class="rung" x="11" y="32" width="42" height="6" rx="3"/>
+        <rect class="rung" x="11" y="15" width="42" height="6" rx="3"/>
+      </svg>
+    </div>
+    <div>
+      <h2 class="name"></h2>
+      <p class="temp"><span class="temp-value">–</span><small>°C</small></p>
+      <p class="state"></p>
+    </div>
+    <div class="controls">
+      <p class="note" hidden></p>
+      <div class="stepper">
+        <button type="button" class="less" aria-label="Shorter">−</button>
+        <output class="duration" aria-live="polite"></output>
+        <button type="button" class="more" aria-label="Longer">+</button>
+      </div>
+      <button type="button" class="go"></button>
+    </div>
+  </section>
+</template>
+
+<script>
+const $rails = document.getElementById("rails");
+const $footer = document.getElementById("footer");
+const cards = new Map();
+let durations = [5, 10, 15, 20, 25, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480];
+let clockSkew = 0; // server time minus phone time
+
+const fmtDuration = (min) => {
+  const h = Math.floor(min / 60), m = min % 60;
+  return h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`;
+};
+const RUNG_MIN = 22, RUNG_MAX = 65; // temperature range shown by the rungs
+
+function card(name) {
+  if (cards.has(name)) return cards.get(name);
+  const el = document.getElementById("rail-template").content.firstElementChild.cloneNode(true);
+  const c = {
+    el, name, busy: false, error: null,
+    duration: Number(localStorage.getItem(`duration:${name}`)) || 60,
+    q: (s) => el.querySelector(s),
+  };
+  c.q(".name").textContent = name[0].toUpperCase() + name.slice(1);
+  c.q(".less").onclick = () => setDuration(c, durations[Math.max(0, durations.indexOf(c.duration) - 1)]);
+  c.q(".more").onclick = () => setDuration(c, durations[Math.min(durations.length - 1, durations.indexOf(c.duration) + 1)]);
+  c.q(".go").onclick = () => act(c);
+  $rails.append(el);
+  cards.set(name, c);
+  setDuration(c, c.duration);
+  return c;
+}
+
+function setDuration(c, min) {
+  // Snap to the nearest offered duration (also handles a value saved before the list changed).
+  c.duration = durations.reduce((best, d) => (Math.abs(d - min) < Math.abs(best - min) ? d : best), durations[0]);
+  localStorage.setItem(`duration:${c.name}`, c.duration);
+  c.q(".duration").textContent = fmtDuration(c.duration);
+  c.q(".less").disabled = c.duration <= durations[0];
+  c.q(".more").disabled = c.duration >= durations[durations.length - 1];
+  if (c.view) render(c, c.view);
+}
+
+function render(c, v) {
+  c.view = v;
+  const heating = v.online && v.on;
+  c.el.classList.toggle("heating", !!heating);
+
+  c.q(".temp-value").textContent = v.currentTemp != null ? v.currentTemp.toFixed(0) : "–";
+  const lit = v.currentTemp == null ? 0
+    : Math.round(Math.min(1, Math.max(0, (v.currentTemp - RUNG_MIN) / (RUNG_MAX - RUNG_MIN))) * 6);
+  c.el.querySelectorAll(".rung").forEach((r, i) => r.classList.toggle("lit", i < lit));
+
+  let state, note = null;
+  if (!v.online) {
+    state = "Not responding";
+    note = v.currentTemp == null
+      ? "Can't reach this rail yet. Check it's switched on at the wall."
+      : "This rail stopped answering. Check it's switched on at the wall.";
+  } else if (heating) {
+    const left = v.endsAt ? Math.max(0, Math.round((v.endsAt - (Date.now() + clockSkew)) / 60000)) : null;
+    state = left == null ? "Heating" : left > 0 ? `Heating, ${fmtDuration(left)} left` : "Heating, finishing now";
+  } else {
+    state = "Off";
+  }
+  if (v.online && !v.timingMode) {
+    note = `This rail is in ${v.modeName.split(" (")[0]} mode, so it can't turn itself off. On the rail, press Menu until the sun icon shows.`;
+  }
+  if (c.error) note = c.error;
+  c.q(".state").textContent = state;
+  const $note = c.q(".note");
+  $note.hidden = !note;
+  $note.textContent = note ?? "";
+
+  const go = c.q(".go");
+  go.classList.toggle("stop", !!heating);
+  go.textContent = c.busy ? (heating ? "Stopping…" : "Starting…")
+    : heating ? "Stop heating" : `Heat for ${fmtDuration(c.duration)}`;
+  go.disabled = c.busy || !v.online || (!heating && !v.timingMode);
+  c.q(".stepper").hidden = !!heating;
+}
+
+async function act(c) {
+  const heating = c.view?.on;
+  c.busy = true; c.error = null; render(c, c.view);
+  try {
+    const res = await fetch(`/api/rails/${encodeURIComponent(c.name)}/${heating ? "stop" : "start"}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: heating ? "{}" : JSON.stringify({ minutes: c.duration }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || "The rail didn't respond. Try again.");
+    c.view = { ...c.view, ...body };
+  } catch (e) {
+    c.error = e.message === "Failed to fetch" ? "Can't reach the controller on the PC." : e.message;
+  } finally {
+    c.busy = false;
+    render(c, c.view);
+    refresh();
+  }
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/api/rails", { cache: "no-store" });
+    const data = await res.json();
+    if (Array.isArray(data.durations) && data.durations.length) durations = data.durations;
+    clockSkew = data.now - Date.now();
+    for (const v of data.rails) { const c = card(v.name); if (!c.busy) render(c, v); }
+    $footer.textContent = "";
+  } catch {
+    $footer.textContent = "Can't reach the controller on the PC. Check the PC is on.";
+  }
+}
+refresh();
+setInterval(refresh, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>

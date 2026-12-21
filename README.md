@@ -84,8 +84,8 @@ On the rail, switch it on and press **Menu** (lower left) until the **sun** icon
 
 ### 4. Run the controller automatically
 
-- The Startup folder (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`) contains **`Towel rail controller.vbs`**. It starts `run-server.cmd` hidden at log-on.
-- `run-server.cmd` runs `node server.mjs` and restarts it 10 seconds after it stops. If the controller is already running, it exits rather than starting a second copy.
+- The Startup folder (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`) contains **`Towel rail controller.vbs`**, a one-line launcher that starts `run-server.vbs` at log-on.
+- `run-server.vbs` runs `node server.mjs` hidden and restarts it 10 seconds after it stops. If the controller is already running, it exits rather than starting a second copy. It runs under `wscript`, which has no console window, so a stray Ctrl+C can stop only the controller, which it then restarts. (An earlier batch-file version could get stuck at a hidden "Terminate batch job (Y/N)?" prompt and never restart.)
 - Output goes to `server.log` in the project folder.
 - To stop it starting automatically, delete the `.vbs` file. To start it now without logging off and on again, double-click it.
 - The port defaults to 8080; set the `PORT` environment variable to change it.
@@ -163,7 +163,7 @@ To print the raw bytes sent and received, set `HEATER_DEBUG=1`. In PowerShell, r
 | `heater-config.example.json` | The format of `heater-config.json`, with placeholder values |
 | `.gitignore` | Keeps the access codes, the log and IDE files out of the repository |
 | `datapoints.json` | The rails' list of settings, downloaded from the Gizwits platform |
-| `run-server.cmd` | Keeps the controller running; started by the Startup launcher |
+| `run-server.vbs` | Keeps the controller running; started by the Startup launcher |
 | `make-icons.mjs` | Draws the home-screen icons (`node make-icons.mjs`) |
 | `server.log` | The controller's log: one line per start, stop or restart. It is never trimmed, but grows only about 100 bytes per entry; to clear it, delete it while the controller isn't running (Windows keeps it locked otherwise) and a new one is started. |
 | `PROTOCOL.md` | Technical notes on how the rails communicate |
